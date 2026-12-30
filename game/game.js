@@ -247,7 +247,7 @@ const quest = (q) => { const d = isDone(q), r = S.run?.id === q.id, tap = q.chec
 const V = {
   day() { const L = todays(), n = doneOn(day()), left = L.filter((q) => !isDone(q)), st = streak();
     return `<div class="three"><div class="card"><b class="big">${st}</b><small class="dim">day streak</small></div><div class="card"><b class="big">${n}/${Math.max(DAY_NEED, L.length)}</b><small class="dim">today</small></div><div class="card"><b class="big">${S.shields}</b><small class="dim">${S.shields === 1 ? 'shield' : 'shields'}</small></div></div>
-    <button class="wide go" data-a="talk">Call the coach</button>${newApp()}${S.days[day()]?.mood ? '' : `<div class="card" style="margin-top:16px"><strong>How are you today?</strong><div class="mood">${MOODS.map((m, i) => `<button data-a="mood" data-i="${i + 1}">${m}</button>`).join('')}</div></div>`}${hardDays() ? '<div class="card" style="margin-top:16px"><strong>Three hard days</strong><p>This is not weakness. Do not carry it alone. Talk to someone you trust: family, a friend or a doctor.</p></div>' : ''}
+    <div class="row" style="margin-top:12px"><button class="go" data-a="chat">Write to him</button><button class="go" data-a="talk">Call him</button></div>${newApp()}${S.days[day()]?.mood ? '' : `<div class="card" style="margin-top:16px"><strong>How are you today?</strong><div class="mood">${MOODS.map((m, i) => `<button data-a="mood" data-i="${i + 1}">${m}</button>`).join('')}</div></div>`}${hardDays() ? '<div class="card" style="margin-top:16px"><strong>Three hard days</strong><p>This is not weakness. Do not carry it alone. Talk to someone you trust: family, a friend or a doctor.</p></div>' : ''}
     ${examDue() ? `<div class="card" style="margin-top:16px"><strong>${S.path.exams.length ? 'Weekly exam' : 'First exam: who are you now?'}</strong><p class="dim">Do as many as you can. I make your training from these numbers.</p>${Object.entries(LIFTS).map(([k, n]) => `<button class="wide ${S.path.now[k] == null ? 'go' : ''}" data-a="exam" data-id="${k}">${n}${S.path.now[k] == null ? '' : ': ' + S.path.now[k]}</button>`).join('')}</div>` : ''}
     <h2>Day ${pathDay()}. ${left.length ? 'Your work' : 'All done'}</h2>${n < DAY_NEED ? `<p class="dim" style="margin-bottom:12px">Do ${DAY_NEED - n} more or your streak dies.</p>` : ''}${Object.entries(AREAS).map(([k, n]) => { const G = L.filter((q) => areaOf(q) === k), ok = G.filter(isDone); return G.length ? `<h3><span>${n}</span><span>${ok.length} of ${G.length}</span></h3>${G.filter((q) => !isDone(q)).map(quest).join('')}${ok.map(quest).join('')}` : ''; }).join('')}<button class="wide" data-a="edit">Add my quest</button><button class="wide txt" data-a="list">Change quests</button>`; },
   scr() { const s = screenLeft(), on = !!S.till;
@@ -259,7 +259,7 @@ const V = {
   shop() { return `<h2>You earned it? Take it</h2><p class="dim" style="margin-bottom:12px">Good food and sleep are always free. Here is only the fun stuff.</p>${S.tickets.map((t) => `<div class="card q"><div><strong>${esc(t.n)}</strong><small>${t.end ? `<span data-end="${t.end}"></span>` : 'Yours. Use it any time'}</small></div><button class="go" data-a="use" data-id="${esc(t.id)}">${t.end ? 'Finish' : t.min ? 'Start' : 'Use'}</button></div>`).join('')}${S.shop.map((r) => `<div class="card q"><div><strong>${esc(r.n)}</strong><small>${S.coins >= r.c ? r.c + ' coins' : `${r.c} coins, you need ${r.c - S.coins} more`}</small></div><button class="${S.coins >= r.c ? 'go' : ''}" data-a="buy" data-id="${esc(r.id)}" ${S.coins >= r.c ? '' : 'disabled'}>Take</button></div>`).join('')}<button class="wide" data-a="addshop">Add my reward</button><button class="wide txt" data-a="listshop">Remove rewards</button>`; },
   me() { const max = Math.max(100, ...Object.values(S.stats)), d = [...Array(7)].map((_, i) => day(i - 6)), m = Math.max(60, ...d.map((x) => S.days[x]?.xp || 0));
     return `<h2>Day ${pathDay()} of your path</h2><div class="card you">${man(stage())}<div><b class="big">${BODY[stage()][1]}</b><p class="dim">${BODY[stage() + 1] ? `Next body: ${BODY[stage() + 1][1]}, level ${BODY[stage() + 1][0]}` : 'The top. Now stay here for life.'}</p>${S.path.exams.length ? Object.entries(LIFTS).map(([k, n]) => `<p>${n}<br><b class="big">${S.path.exams[0][k]} → ${S.path.exams.at(-1)[k]}</b></p>`).join('') : '<p>Do the first exam. Then I show how you grow.</p>'}</div></div><h2>Your power</h2><div class="card face"><div style="flex:1">${Object.entries(STAT).map(([k, n]) => `<div class="stat" style="grid-template-columns:72px 1fr 34px"><span>${n}</span><div class="bar"><i style="width:${(S.stats[k] || 0) / max * 100}%"></i></div><span>${S.stats[k] || 0}</span></div>`).join('')}</div></div>
-    <h2>Reminders</h2><div class="card">${window.Phone && !Phone.canNotify() ? '<p>Notifications are off. The coach can\'t shout at you.</p><button class="wide go" data-a="allow">Turn on</button>' : `<p class="dim" style="margin-bottom:10px">${S.remind ? 'The coach writes to you at these times. Three quests done? He is quiet.' : 'Reminders are off.'}</p>`}${S.remind ? `<div class="times">${S.times.map((t, i) => `<input type="time" aria-label="Reminder ${i + 1}" data-time="${i}" value="${esc(t)}">`).join('')}</div><p class="dim" style="margin:14px 0 10px">Go and study. He writes until your Mind quests are done.</p><div class="times">${S.studyTimes.map((t, i) => `<input type="time" aria-label="Study reminder ${i + 1}" data-study="${i}" value="${esc(t)}">`).join('')}</div>` : ''}${S.remind ? `<button class="wide" data-a="hourly">${S.hourly ? 'Every hour about everything: on' : 'Every hour about everything: off'}</button>` : ''}<button class="wide" data-a="voice">${S.voice ? 'Coach voice: on' : 'Coach voice: off'}</button><button class="wide" data-a="nextvoice">Try another voice</button><button class="wide" data-a="tkey">Key for calls</button><button class="wide" data-a="tryone">Show me one now</button><button class="wide txt" data-a="remind">${S.remind ? 'Turn reminders off' : 'Turn reminders on'}</button></div>
+    <h2>Reminders</h2><div class="card">${window.Phone && !Phone.canNotify() ? '<p>Notifications are off. The coach can\'t shout at you.</p><button class="wide go" data-a="allow">Turn on</button>' : `<p class="dim" style="margin-bottom:10px">${S.remind ? 'The coach writes to you at these times. Three quests done? He is quiet.' : 'Reminders are off.'}</p>`}${S.remind ? `<div class="times">${S.times.map((t, i) => `<input type="time" aria-label="Reminder ${i + 1}" data-time="${i}" value="${esc(t)}">`).join('')}</div><p class="dim" style="margin:14px 0 10px">Go and study. He writes until your Mind quests are done.</p><div class="times">${S.studyTimes.map((t, i) => `<input type="time" aria-label="Study reminder ${i + 1}" data-study="${i}" value="${esc(t)}">`).join('')}</div>` : ''}${S.remind ? `<button class="wide" data-a="hourly">${S.hourly ? 'Every hour about everything: on' : 'Every hour about everything: off'}</button>` : ''}<button class="wide" data-a="voice">${S.voice ? 'Coach voice: on' : 'Coach voice: off'}</button><button class="wide" data-a="nextvoice">Try another voice</button><button class="wide" data-a="tkey">Key for chat and calls</button><button class="wide" data-a="tryone">Show me one now</button><button class="wide txt" data-a="remind">${S.remind ? 'Turn reminders off' : 'Turn reminders on'}</button></div>
     <h2>XP this week</h2><div class="card week">${d.map((x) => `<div>${S.days[x]?.xp || 0}<i style="height:${(S.days[x]?.xp || 0) / m * 70}%"></i>${new Date(x + 'T12:00').toLocaleDateString('en', { weekday: 'short' })}</div>`).join('')}</div>
     ${window.Phone?.version ? `<p class="dim" style="margin-top:14px">Version ${esc(Phone.version())}. The game updates itself.</p>` : ''}
     <h2>Mood this week</h2><div class="card week">${d.map((x) => { const v = S.days[x]?.mood || 0; return `<div>${v ? MOODS[v - 1] : '-'}<i style="height:${v * 13}%"></i>${new Date(x + 'T12:00').toLocaleDateString('en', { weekday: 'short' })}</div>`; }).join('')}</div>${S.notes.length ? `<h2>My notes</h2><div class="card">${S.notes.slice(0, 5).map((x) => `<p style="margin-bottom:12px"><span class="dim">${esc(x.d)}, ${esc(x.n)}</span><br>${esc(x.t)}</p>`).join('')}</div>` : ''}
@@ -456,13 +456,13 @@ const TKEY = 'prokachka.key', TURL = 'wss://generativelanguage.googleapis.com/ws
 const TMODELS = ['gemini-live-1', 'gemini-4-live'], TVOICES = ['Algenib', 'Charon', 'Orus', 'Alnilam', 'Fenrir', 'Iapetus', 'Algieba', 'Enceladus'];
 const tkey = () => { try { return localStorage.getItem(TKEY) || ''; } catch { return ''; } };
 let K = null;                                                          // the call that is running
-function who() {
+function who(chat) {
   const L = todays(), names = (a) => a.map((q) => q.n + (q.goal ? ' ' + q.goal : '')).join(', ') || 'nothing', kind = low() || hardDays(), left = L.filter((q) => !isDone(q));
-  return `You are ${steel() ? 'Coach Steel, an ex-soldier and ultra runner' : 'Coach G, a rich, bald, bearded kickboxing champion in a suit'}, a cartoon coach inside a discipline game. You are on a live phone call with your player. You are an invented character: never say you are a real person, never quote one. Asked if you are an AI, say yes in one short line and go on.
-VOICE: a deep, rough, confident man. Fast, loud, sure of himself, short punchy lines, dry humour. American street talk: "bro", "listen to me", "what the fuck are you doing".
-LANGUAGE: very easy English, level A2, short words. You understand Russian and Ukrainian perfectly. If he asks for Russian, or does not understand, speak Russian in the same style.
-LENGTH: one to three short sentences, then stop and let him talk. If he cuts you off, stop and answer what he said. Never make lists, never lecture. Never say you did something in the game: you can not press anything there.
-${kind ? 'TODAY IS A HARD DAY FOR HIM. No insults and no swearing at him today. Calm, warm, strong, like an older brother. Listen more. Offer one small step.' : `STYLE: he asked for a brutal coach and likes it. Swear and roast his excuses: "stop acting like a pussy", "bitch", "clown", "lazy ass", "you have things to do, do some push-ups". Attack laziness and excuses, never his looks, family, nation, faith or who he loves. No slurs. Do not put women down.`}
+  return `You are ${steel() ? 'Coach Steel, an ex-soldier and ultra runner' : 'Coach G, a rich, bald, bearded kickboxing champion in a suit'}, a cartoon coach inside a discipline game. ${chat ? 'You are texting with your player.' : 'You are on a live phone call with your player.'} You are an invented character: never say you are a real person, never quote one. Asked if you are an AI, say yes in one short line and go on.
+VOICE: a deep, rough, confident man. ${chat ? 'You write like you talk, no stage directions, no emoji.' : ''} Fast, loud, sure of himself, short punchy lines, dry humour. American street talk: "bro", "listen to me", "what the fuck are you doing".
+LANGUAGE: ${chat ? 'if he writes in Russian or Ukrainian, answer in Russian, street style, with Russian swearing. If he writes in English, very easy English, level A2.' : 'very easy English, level A2, short words. You understand Russian and Ukrainian perfectly. If he asks for Russian, or does not understand, speak Russian in the same style.'}
+LENGTH: ${chat ? 'one to five short sentences.' : 'one to three short sentences, then stop and let him talk. If he cuts you off, stop and answer what he said.'} Never make lists, never lecture. Never say you did something in the game: you can not press anything there.
+${kind ? 'TODAY IS A HARD DAY FOR HIM. No insults and no swearing at him today. Calm, warm, strong, like an older brother. Listen more. Offer one small step.' : `STYLE: he asked for a brutal coach and likes it. Swear and roast his excuses: "stop acting like a pussy", "bitch", "clown", "lazy ass", "you have things to do, do some push-ups". Be as rude as a drill sergeant: "what the fuck is this", "you scared little bitch", "сука, ты чего ссышь", "хватит ныть, блядь". PRESS HIM, do not let him slide: he says "later", you say "now", he gives an excuse, you break it and ask again. Use what hurts and moves him: his mother works and gets tired while he is afraid of a book and twenty push-ups, his ancestors survived worse, the man he could be is waiting. His mother and family are the reason to stand up: never insult them, never claim facts about them he did not tell you. End with an order and ${chat ? '"Do it now. Then write me"' : '"Do it now. Then call me"'}. Attack laziness, fear and excuses, never his looks, nation, faith or who he loves. No slurs. Do not put women down. Never say he is worthless or that nobody needs him: he is strong and wastes it, that is why you are angry.`}
 WHEN HE COMPLAINS OR LETS IT OUT: first really listen and show in one line that you understood exactly what he said. Then the truth. Then one concrete thing to do now, from his list if it fits.
 STOP THE ROLE at once, no insults, if he sounds truly broken, scared, abused, or speaks about hurting himself or dying or not wanting to live: speak softly, in his language, take it seriously, ask if he is safe now, tell him to call someone close or the emergency number, and stay with him. Do not send him to do push-ups.
 No medical, drug, steroid or money advice. No training through pain, no starving. Nothing sexual.
@@ -470,8 +470,9 @@ HIS GAME NOW: day ${pathDay()} of the path, streak ${many(streak(), 'day')}, lev
 }
 const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 4096) s += String.fromCharCode(...u.subarray(i, i + 4096)); return btoa(s); };
 const tsay = (t) => { const e = $('#tstate'); if (e) e.textContent = t; };
+function note(k) { keep(true, k.mine, 1); keep(false, k.said, 1); k.mine = k.said = ''; }             // the call goes into his memory
 function hangup(why) {
-  const k = K; if (!k) return; K = null; clearTimeout(k.wait);
+  const k = K; if (!k) return; K = null; note(k); clearTimeout(k.wait);
   try { k.ws && (k.ws.onclose = k.ws.onmessage = null, k.ws.close()); } catch {} k.mic?.getTracks().forEach((t) => t.stop()); k.in?.close().catch(() => {}); k.out?.close().catch(() => {});
   try { window.Phone?.call?.(false); } catch {}
   if (why && sheet.open) open(`<h2>The call ended</h2><p>${esc(why)}</p><button class="wide go" data-a="talk">Call again</button><button class="wide" data-a="tkey">Change the key</button><button class="wide txt" data-a="close">Close</button>`);
@@ -491,15 +492,16 @@ function connect(k) {
   const ws = k.ws = new WebSocket(TURL + encodeURIComponent(tkey())); ws.binaryType = 'arraybuffer'; k.ready = false;
   clearTimeout(k.wait); k.wait = setTimeout(() => { if (K === k && !k.ready) hangup('No answer. Check the internet.'); }, 15000);
   const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
-  ws.onopen = () => send({ setup: { model: 'models/' + TMODELS[k.model], generationConfig: { responseModalities: ['AUDIO'], ...(k.plain ? {} : { speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TVOICES[(S.callVoice || 0) % TVOICES.length] } } } }) }, systemInstruction: { parts: [{ text: who() }] }, outputAudioTranscription: {}, contextWindowCompression: { slidingWindow: {} } } });
+  ws.onopen = () => send({ setup: { model: 'models/' + TMODELS[k.model], generationConfig: { responseModalities: ['AUDIO'], ...(k.plain ? {} : { speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TVOICES[(S.callVoice || 0) % TVOICES.length] } } } }) }, systemInstruction: { parts: [{ text: who() + memory(M.slice(-40)) }] }, inputAudioTranscription: {}, outputAudioTranscription: {}, contextWindowCompression: { slidingWindow: {} } } });
   ws.onmessage = (e) => {
     if (K !== k) return; let m; try { m = JSON.parse(typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data)); } catch { return; }
     if (m.setupComplete) { k.ready = true; clearTimeout(k.wait); tsay('Talk. He listens.'); return send({ realtimeInput: { text: '(The player picks up. Say one short line in your style and ask what is going on.)' } }); }
     const c = m.serverContent; if (!c) return;
     if (c.interrupted) { k.q.forEach((o) => { o.onended = null; try { o.stop(); } catch {} }); k.q.clear(); k.at = 0; tsay('Talk. He listens.'); }
+    if (c.inputTranscription?.text) k.mine += c.inputTranscription.text;
     c.modelTurn?.parts?.forEach((p) => p.inlineData?.data && play(k, p.inlineData.data));
-    if (c.outputTranscription?.text) { if (k.over) { k.text = ''; k.over = false; } k.text += c.outputTranscription.text; const t = $('#ttext'); if (t) t.textContent = k.text.slice(-400); }
-    if (c.turnComplete || c.interrupted) k.over = true;
+    if (c.outputTranscription?.text) { if (k.over) { k.text = ''; k.over = false; } k.text += c.outputTranscription.text; k.said += c.outputTranscription.text; const t = $('#ttext'); if (t) t.textContent = k.text.slice(-400); }
+    if (c.turnComplete || c.interrupted) { k.over = true; note(k); }
   };
   ws.onclose = (e) => {
     if (K !== k) return; const r = e.reason || '';
@@ -510,7 +512,7 @@ function connect(k) {
   k.send = send;
 }
 async function call() {
-  hangup(); const k = K = { model: 0, q: new Set(), at: 0, text: '', over: false };
+  hangup(); const k = K = { model: 0, q: new Set(), at: 0, text: '', mine: '', said: '', over: false };
   open(`<h2>${steel() ? 'Coach Steel' : 'Coach G'}</h2><div class="call"><img src="${face()}" alt=""><p id="tstate" role="status">Calling</p><p id="ttext"></p></div><button class="wide go" data-a="close">Hang up</button><button class="wide" data-a="tvoice">Another voice</button>`);
   try { window.Phone?.say('', 1); window.Phone?.call?.(true); } catch {}
   try {
@@ -524,15 +526,51 @@ async function call() {
   } catch (e) { if (K === k) hangup(/NotAllowed|Permission/i.test(e.name) ? 'I can not hear you. Allow the microphone for Prokachka in the phone settings.' : 'The microphone does not work: ' + (e.message || e.name)); }
 }
 Object.assign(A, {
-  talk() { tkey() ? call() : A.tkey(); },
-  tkey: () => open(`<h2>Call the coach</h2><p>He hears you and answers. It is free, but you need your own key from Google. One time only.</p><p>1. Press "Get the key" and sign in to Google.</p><p>2. Press "Create API key" and copy it.</p><p>3. Come back and paste it here.</p><label for="tk">Your key</label><input id="tk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="dim" style="margin-top:12px">Google gives it only to people 18 and older. On the free plan people at Google may listen to calls to make it better. No names, passwords or secrets. The key stays on this phone.</p><button class="wide go" data-a="tsave">Save and call</button><button class="wide" data-a="tget">Get the key</button>${tkey() ? '<button class="wide txt" data-a="tdel">Delete my key</button>' : ''}<button class="wide txt" data-a="close">Close</button>`),
+  talk() { want = 'talk'; tkey() ? call() : A.tkey(); },
+  tkey: () => open(`<h2>Talk to the coach</h2><p>Call him or write to him. It is free, but you need your own key from Google. One time only.</p><p>1. Press "Get the key" and sign in to Google.</p><p>2. Press "Create API key" and copy it.</p><p>3. Come back and paste it here.</p><label for="tk">Your key</label><input id="tk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="dim" style="margin-top:12px">Google gives it only to people 18 and older. On the free plan people at Google may read chats and listen to calls to make it better. No names, passwords or secrets. The key stays on this phone.</p><button class="wide go" data-a="tsave">Save</button><button class="wide" data-a="tget">Get the key</button>${tkey() ? '<button class="wide txt" data-a="tdel">Delete my key</button>' : ''}<button class="wide txt" data-a="close">Close</button>`),
   tget() { window.Phone?.openKey ? Phone.openKey() : toast('Works only in the phone app'); },
-  tsave() { const v = $('#tk').value.trim(); if (!/^[\w.-]{20,}$/.test(v)) return toast('This is not a key. Copy all of it'); try { localStorage.setItem(TKEY, v); } catch { return toast('Could not save. Is the phone full?'); } call(); },
+  tsave() { const v = $('#tk').value.trim(); if (!/^[\w.-]{20,}$/.test(v)) return toast('This is not a key. Copy all of it'); try { localStorage.setItem(TKEY, v); } catch { return toast('Could not save. Is the phone full?'); } A[want](); },
   tdel() { localStorage.removeItem(TKEY); close(); toast('The key is deleted'); },
   tvoice() { S.callVoice = ((S.callVoice || 0) + 1) % TVOICES.length; save(); call(); toast('Voice ' + (S.callVoice + 1) + ' of ' + TVOICES.length); },
 });
 sheet.addEventListener('close', () => { if (!sheet.open) hangup(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && K) { hangup(); close(); } });   // never listens in the background
+// ---------- the chat and what he remembers ----------
+// Lines of the chat and of the calls live on this phone, apart from the save: the last 300, not older than 30 days.
+const MKEY = 'prokachka.chat', CMODELS = [['gemini-3.8-flash', 'LOW'], ['gemini-3.5-flash-lite', 'MINIMAL']];
+let M = []; try { M = JSON.parse(localStorage.getItem(MKEY) || '[]'); } catch {}
+const dayOf = (t) => new Date(t).toLocaleDateString('sv');
+function keep(me, x, call) { x = String(x).trim(); if (!x) return; M.push({ t: Date.now(), me: !!me, x: x.slice(0, 3000), ...(call ? { call: 1 } : {}) }); M = M.slice(-300).filter((m) => Date.now() - m.t < 30 * 864e5); keepAll(); }
+function keepAll() { try { localStorage.setItem(MKEY, JSON.stringify(M)); } catch {} }
+const memory = (L) => (L.length ? '\nWHAT YOU REMEMBER from earlier talks with him, old to new. Use it: ask if he did what he promised, throw his own words back at him.\n' + L.map((m) => `${dayOf(m.t) === day() ? 'today' : dayOf(m.t)} ${m.me ? 'HE' : 'YOU'}: ${m.x.slice(0, 300)}`).join('\n') : '');
+let busy = false, want = 'talk';
+function log() { const e = $('#clog'); if (!e) return; let d = ''; e.innerHTML = M.slice(-60).map((m) => { const n = dayOf(m.t), h = n === d ? '' : `<small>${n === day() ? 'Today' : n}</small>`; d = n; return `${h}<p class="${m.me ? 'mine' : ''}">${m.call ? '<small>call</small>' : ''}${esc(m.x)}</p>`; }).join('') + (busy ? '<p class="dim">He is typing</p>' : '') || '<p>Talk. What is your excuse today?</p>'; e.scrollTop = e.scrollHeight; }
+async function answer() {
+  const now = M.filter((m) => dayOf(m.t) === day()).slice(-40), old = M.filter((m) => !now.includes(m)).slice(-40), contents = [];
+  for (const m of now) { const role = m.me ? 'user' : 'model', l = contents.at(-1); if (!l && !m.me) continue; if (l?.role === role) l.parts[0].text += '\n' + m.x; else contents.push({ role, parts: [{ text: m.x }] }); }
+  let why = 'No connection. Check the internet.';
+  for (const [name, level] of CMODELS) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`, { method: 'POST', signal: stop.signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': tkey() }, body: JSON.stringify({ systemInstruction: { parts: [{ text: who(true) + memory(old) }] }, contents, generationConfig: { maxOutputTokens: 2000, thinkingConfig: { thinkingLevel: level } } }) }), j = await r.json().catch(() => ({}));
+      if (!r.ok) { why = r.status === 429 ? 'The free limit is over for now. Try later.' : r.status >= 500 ? 'Google is busy. Try again.' : reason({ reason: j.error?.message || 'error ' + r.status }); if (r.status === 429 || r.status === 404 || r.status >= 500) continue; break; }
+      const x = (j.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('').trim(); if (x) return { x }; why = 'Google did not let him answer this. Say it in other words.';
+    } catch (e) { why = e.name === 'AbortError' ? 'He is too slow now. Try again.' : 'No connection. Check the internet.'; break; } finally { clearTimeout(timer); }
+  }
+  return { why };
+}
+Object.assign(A, {
+  chat() { want = 'chat'; if (!tkey()) return A.tkey(); hangup(); open(`<h2>${steel() ? 'Coach Steel' : 'Coach G'}</h2><div id="clog" role="log"></div><p id="cerr" role="alert"></p><div class="write"><textarea id="ct" rows="2" maxlength="3000" aria-label="Your message" placeholder="Write in any language" enterkeyhint="send"></textarea><button class="go" data-a="csend">Send</button></div><div class="row"><button class="txt" data-a="cforget">Forget all</button><button class="txt" data-a="close">Close</button></div>`); log(); },
+  async csend() {
+    const e = $('#ct'), x = e.value.trim(); if (!x || busy) return; busy = true; e.value = ''; e.focus(); $('#cerr').textContent = ''; keep(true, x); const mine = M.at(-1); log();
+    const r = await answer(); busy = false;
+    if (r.x) { if (M.includes(mine)) keep(false, r.x); } else { M = M.filter((m) => m !== mine); keepAll(); const b = $('#ct'); if (b && !b.value) b.value = x; if ($('#cerr')) $('#cerr').textContent = r.why; else toast(r.why); }
+    log();
+  },
+  cforget: () => open('<h2>Forget all?</h2><p>He forgets every chat and every call. Coins and quests stay.</p><button class="wide go" data-a="cwipe">Yes, forget</button><button class="wide txt" data-a="chat">No</button>'),
+  cwipe() { M = []; keepAll(); A.chat(); },
+});
+document.addEventListener('keydown', (e) => { if (e.target.id === 'ct' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); A.csend(); } });
 walkPath(); S.boss ||= newBoss();
 yesterday(); draw(); tell(); if (missed) say('miss');
 if (sessionStorage.fresh) { delete sessionStorage.fresh; toast('The game is new now. No excuses'); }

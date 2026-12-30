@@ -44,3 +44,4 @@ h3{display:flex;justify-content:space-between;font-size:17px;margin:22px 0 10px;
 .you{background:var(--up)}#line{background:#eadfe6}
 
 .call{text-align:center}.call img{height:190px}#tstate{font-weight:700;color:var(--sun)}#ttext{min-height:4.4em;font-size:18px;overflow-wrap:anywhere}
+#clog{max-height:52vh;min-height:140px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}#clog p{margin:0;max-width:86%;align-self:start;background:var(--up);border-radius:14px;padding:10px 13px;overflow-wrap:anywhere;white-space:pre-wrap}#clog .mine{align-self:end;background:var(--sun);color:#2b1433}#clog small{color:var(--dim);align-self:center}#clog p small{display:block;color:inherit;opacity:.7}#cerr{color:var(--coral);margin:0}.write{display:flex;gap:8px;align-items:end;margin-bottom:8px}.write textarea{resize:none}
