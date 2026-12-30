@@ -42,3 +42,5 @@ nav button{font-size:14px}
 .you{display:flex;gap:10px;align-items:center}.you svg{width:52%;flex:none}.you p{margin-top:10px}.you .big{color:var(--sun);font-size:19px}
 h3{display:flex;justify-content:space-between;font-size:17px;margin:22px 0 10px;color:var(--sun)}h3 span+span{color:var(--dim);font-weight:500}.mood{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}.mood button{padding:0 2px;font-size:14px;line-height:1.15;min-height:52px}
 .you{background:var(--up)}#line{background:#eadfe6}
+
+.call{text-align:center}.call img{height:190px}#tstate{font-weight:700;color:var(--sun)}#ttext{min-height:4.4em;font-size:18px;overflow-wrap:anywhere}
