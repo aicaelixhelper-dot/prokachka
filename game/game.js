@@ -137,7 +137,7 @@ const pathDay = () => daysFrom(S.path.start, day()) + 1;
 const goalNow = (m) => Math.round(m.goal * (1 + .1 * (S.days[day()]?.mv?.[m.id] || 0)));   // no limit on minutes; each time in one day asks for 10% more reps, the next day starts again
 const BUY = 15, minutePrice = () => 40 + 10 * (S.days[day()]?.bought || 0);   // coins for 15 minutes; no limit, a bit dearer each time, the next day from 40 again
 const examDue = () => !S.path.exams.length || daysFrom(S.path.exams.at(-1).d, day()) >= 7;
-const trainFor = (max) => Math.max(3, Math.round(max * .4)), trainTop = (max) => Math.max(3, Math.round(max * .6));   // every day and he has the gym too: start light, never above 60% of his best
+const trainFor = (max) => Math.max(3, Math.round(max * .8)), trainTop = (max) => Math.max(3, Math.round(max * 1.2)), NOEXAM = { push: 20, squat: 40, abs: 30 };   // all sets of one day together: 80% of his best, grows to 120%. Each set is only about a quarter of his best
 // today's quests: strength Monday to Saturday, Sunday is for rest
 const todays = () => { const w = new Date().getDay(); return S.quests.filter((q) => S.days[day()]?.q?.[q.id] || (q.once ? !q.did : !q.days || q.days.includes(w))); };
 function walkPath() {
@@ -159,8 +159,9 @@ function walkPath() {
       { id: 'money', n: 'Check your money', ask: 'How much did you spend this week? What was stupid? What will you save?', stat: 'order', d: 1, check: 'write', days: [0] }];
     S.quests.splice(at < 0 ? S.quests.length : at, 0, ...add);
   }
-  if (!S.path.daily) {                                                  // he asked for all three every day, but light, because he also goes to the gym
-    S.path.daily = 1; const e = S.path.exams.at(-1); for (const [k, g] of [['push', 10], ['squat', 20], ['abs', 15]]) { const q = S.quests.find((x) => x.id === k); if (q) { q.days = [1, 2, 3, 4, 5, 6]; q.goal = Math.min(q.goal, e ? trainFor(e[k]) : g); } }
+  if (!S.path.daily) { S.path.daily = 1; for (const q of S.quests) if (LIFTS[q.id]) q.days = [1, 2, 3, 4, 5, 6]; }   // he asked for all three every day
+  if (!S.path.heavy) {                                                  // 16 push-ups were too easy for him: twice as many
+    S.path.heavy = 1; const e = S.path.exams.at(-1); for (const k in NOEXAM) { const q = S.quests.find((x) => x.id === k); if (q) q.goal = Math.max(q.goal, e ? trainFor(e[k]) : NOEXAM[k]); }
   }
   if (S.path.chess) { delete S.path.chess; delete S.chess; S.quests = S.quests.filter((x) => x.check !== 'chess' && x.id !== 'chessgame'); S.moves = S.moves.filter((x) => x.check !== 'chess'); }   // chess was here for one day; he did not want it
   const d = S.quests.find((x) => x.id === 'dare'); if (d) d.n = DARES[daysFrom('2026-01-01', day()) % DARES.length];
@@ -229,7 +230,7 @@ function complete(q, half) {
   if (isDone(q)) return; let [xp, coins] = PAY[q.d]; if (half) { xp = Math.ceil(xp / 2); coins = Math.ceil(coins / 2); }
   const T = (S.days[day()] ||= { q: {}, xp: 0 }); T.q[q.id] = 1; if (q.once) q.did = true; if (S.run?.id === q.id) S.run = null;
   if (q.by) did('Done: ' + q.n); let extra = reward(xp, coins, q.stat); S.total++;
-  if (COUNTED.includes(q.check) && q.goal && !half) q.goal = Math.max(q.goal, Math.min(q.goal + 1, !LIFTS[q.id] ? 100 : S.path.exams.length ? trainTop(S.path.exams.at(-1)[q.id]) : 25));   // one more each time, up to 60% of the last exam
+  if (COUNTED.includes(q.check) && q.goal && !half) q.goal = Math.max(q.goal, Math.min(q.goal + 1, !LIFTS[q.id] ? 100 : S.path.exams.length ? trainTop(S.path.exams.at(-1)[q.id]) : NOEXAM[q.id] * 2));   // one more each time, up to 120% of the last exam
   if (S.total % WINDOWS === 0) { S.coins += 100; extra += ' All windows are on: 100 more coins!'; }
   const daily = todays().filter((x) => !x.once); if (daily.every(isDone) && !T.chest) { T.chest = 20 + Math.floor(Math.random() * 41); S.coins += T.chest; extra += ` All quests done! Chest: ${T.chest} coins.`; }
   const st = streak(); S.best = Math.max(S.best, st); if (st && st % 7 === 0 && S.shieldAt !== day()) { S.shieldAt = day(); S.shields = Math.min(3, S.shields + 1); extra += ' Seven days in a row: take a shield!'; }
@@ -344,7 +345,7 @@ const liftsOn = (w) => S.quests.filter((q) => PICS.includes(q.id) && (!q.days ||
 const weekday = (n) => new Date(day(n) + 'T12:00').getDay();
 // what the number will be in n days, if he does not skip
 function goalIn(q, n) {
-  if (!q.goal) return 0; let g = q.goal; const e = S.path.exams.at(-1), top = Math.max(g, e ? trainTop(e[q.id]) : 25);
+  if (!q.goal) return 0; let g = q.goal; const e = S.path.exams.at(-1), top = Math.max(g, e ? trainTop(e[q.id]) : (NOEXAM[q.id] || 50) * 2);
   for (let i = 0; i < n; i++) if ((!q.days || q.days.includes(weekday(i))) && !(i === 0 && isDone(q))) g++;
   return Math.min(g, top);
 }
